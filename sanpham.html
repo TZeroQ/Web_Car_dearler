@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMax - Danh Sách Xe</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link href="assets/css/products.css" rel="stylesheet">
+</head>
+<body>
+    
+    <!-- Include Navbar -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar Filter -->
+            <div class="col-lg-3 col-md-4">
+                <div id="filter-placeholder"></div>
+            </div>
+
+            <!-- Product List -->
+            <div class="col-lg-9 col-md-8">
+                <!-- Sorting Bar -->
+                <div class="sorting-bar d-flex justify-content-between align-items-center">
+                    <div class="results-count">
+                        Hiển thị <span id="resultCount">10</span> sản phẩm
+                    </div>
+                    <div class="d-flex gap-3 align-items-center">
+                        <select class="form-select form-select-sm" style="width: auto;" onchange="sortProducts(this.value)">
+                            <option value="">Sắp xếp theo</option>
+                            <option value="price-low">Giá thấp đến cao</option>
+                            <option value="price-high">Giá cao đến thấp</option>
+                            <option value="name">Tên A-Z</option>
+                        </select>
+                        <div class="view-toggle">
+                            <button class="btn btn-sm active" onclick="setView('grid')">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button class="btn btn-sm" onclick="setView('list')">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="row" id="productGrid">
+                    <!-- Product cards will be loaded here from JavaScript -->
+                    <!-- Product Card 1 -->
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="product-card" data-type="sedan">
+                            <div class="product-image">
+                                <span class="product-badge">Mới</span>
+                                <button class="btn-wishlist" onclick="toggleWishlist(this)">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <img alt="Mercedes-Benz S450 Luxury" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5df2d03b-3017-4916-9503-85cbce8fa900.png"/>
+                            </div>
+                            <div class="product-body">
+                                <h5 class="product-title">Mercedes-Benz S450 Luxury</h5>
+                                <div class="product-price">5.569.000.000đ</div>
+                                <ul class="product-specs">
+                                    <li><i class="fas fa-gas-pump"></i>Động cơ 3.0L V6 Turbo</li>
+                                    <li><i class="fas fa-cogs"></i>Hộp số 9G-TRONIC</li>
+                                    <li><i class="fas fa-palette"></i>Nhiều màu: Xám, Đen, Trắng</li>
+                                </ul>
+                                <button class="btn btn-view-details">Xem chi tiết</button>
+                                <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+                                    <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 2 -->
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="product-card" data-type="sedan">
+                            <div class="product-image">
+                                <button class="btn-wishlist" onclick="toggleWishlist(this)">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <img alt="BMW 740i Pure Excellence" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9dd9711a-2deb-4391-aab4-1c852d334a0c.png"/>
+                            </div>
+                            <div class="product-body">
+                                <h5 class="product-title">BMW 740i Pure Excellence</h5>
+                                <div class="product-price">4.899.000.000đ</div>
+                                <ul class="product-specs">
+                                    <li><i class="fas fa-gas-pump"></i>Động cơ 3.0L I6 TwinPower</li>
+                                    <li><i class="fas fa-cogs"></i>Hộp số 8 cấp Steptronic</li>
+                                    <li><i class="fas fa-palette"></i>Nhiều màu: Xanh, Xám</li>
+                                </ul>
+                                <button class="btn btn-view-details">Xem chi tiết</button>
+                                <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+                                    <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+<!-- Product Card 3 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="sedan">
+  <div class="product-image">
+   <span class="product-badge">Hot</span>
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart"></i></button>
+   <img alt="Audi A8L 55 TFSI quattro executive sedan in brilliant white with matrix LED headlights and sporty quattro all-wheel drive design" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/486bf8c3-f9b7-4e97-9e32-f09f282361b7.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">Audi A8L 55 TFSI quattro</h5>
+   <div class="product-price">5.899.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 3.0L V6 TFSI
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 8 cấp tiptronic
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Nhiều màu: Xanh, Trắng
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 4 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="sedan">
+  <div class="product-image">
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="Lexus LS500h Executive hybrid luxury sedan in metallic grey with spindle grille design and advanced hybrid powertrain technology" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/eda5be2e-28cc-4822-9a00-cd9574b90f50.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">Lexus LS500h Executive
+   </h5>
+   <div class="product-price">7.829.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ Hybrid 3.5L V6
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số CVT
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Nhiều màu
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 5 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="van">
+  <div class="product-image">
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="Toyota Alphard Luxury premium MPV in pearl white with distinctive chrome grille and spacious 7-seater configuration" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/26572458-9a76-47d8-b793-6477ea995b70.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">Toyota Alphard Luxury</h5>
+   <div class="product-price">4.370.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 3.5L V6
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 8 cấp tự động
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Màu: Trắng, Đen
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 6 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="suv">
+  <div class="product-image">
+   <span class="product-badge">Giảm giá</span>
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="Mercedes-Maybach GLS600 ultra-luxury SUV in obsidian black with two-tone paint finish and exclusive Maybach design elements" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/bce32d46-7485-4a7c-a526-f345f5c2d9ca.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">Mercedes-Maybach GLS600</h5>
+   <div class="product-price">8.399.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 4.0L V8 Biturbo
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 9G-TRONIC
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Màu độc quyền
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 7 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="suv">
+  <div class="product-image">
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="BMW X7 xDrive40i luxury SUV in alpine white with panoramic sunroof and imposing kidney grille design for seven passengers" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8df906c5-91cc-4886-9fc2-1d12747335ef.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">BMW X7 xDrive40i</h5>
+   <div class="product-price">
+    6.299.000.000đ
+   </div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 3.0L I6 TwinPower
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 8 cấp Steptronic
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Nhiều tùy chọn màu
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 8 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="suv">
+  <div class="product-image">
+   <span class="product-badge">Mới về</span>
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="Porsche Cayenne Coupe sports SUV in metallic blue with sloping roofline and athletic stance showcasing performance-oriented design" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/be5d7446-1072-481f-9a3b-f65535482145.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title"> Porsche Cayenne Coupe</h5>
+   <div class="product-price">5.899.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 3.0L V6 Turbo
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 8 cấp Tiptronic S
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Màu thể thao
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 9 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="suv">
+  <div class="product-image">
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="Range Rover Velar luxury SUV in silicon silver with flush deployable door handles and contemporary minimalist design language" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/56222d2a-50a2-4f0e-ae7f-e47673c7e967.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">Range Rover Velar R-Dynamic</h5>
+   <div class="product-price">4.799.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 2.0L I4 Turbo
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 8 cấp tự động
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Nhiều màu cao cấp
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+
+
+<!-- Product Card 10 -->
+<div class="col-lg-4 col-md-6 mb-4">
+ <div class="product-card" data-type="coupe">
+  <div class="product-image">
+   <button class="btn-wishlist" onclick="toggleWishlist(this)">
+    <i class="far fa-heart">
+    </i>
+   </button>
+   <img alt="Bentley Continental GT grand tourer in british racing green with luxurious handcrafted interior and powerful W12 engine" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/92ab60be-c729-4ebb-9cdf-4c5e1aa2458f.png"/>
+  </div>
+  <div class="product-body">
+   <h5 class="product-title">Bentley Continental GT</h5>
+   <div class="product-price">19.999.000.000đ</div>
+   <ul class="product-specs">
+    <li>
+     <i class="fas fa-gas-pump">
+     </i>
+     Động cơ 6.0L W12 Twin-Turbo
+    </li>
+    <li>
+     <i class="fas fa-cogs">
+     </i>
+     Hộp số 8 cấp DCT
+    </li>
+    <li>
+     <i class="fas fa-palette">
+     </i>
+     Tùy chọn cá nhân hóa
+    </li>
+   </ul>
+   <button class="btn btn-view-details">Xem chi tiết</button>
+    <button class="btn btn-outline-primary mt-2 w-100 btn-add-to-cart">
+        <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
+      </button>
+  </div>
+ </div>
+</div>
+                    <!-- More product cards... -->
+                    
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Newsletter Section -->
+    <section class="bg-primary text-white py-5 mt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h3 class="mb-3">📧 Đăng ký nhận thông tin</h3>
+                    <p>Nhận thông tin về xe mới và ưu đãi đặc biệt từ AutoMax</p>
+                </div>
+                <div class="col-lg-6">
+                    <form class="newsletter-form d-flex gap-2">
+                        <input type="email" class="form-control" placeholder="Email của bạn">
+                        <button class="btn btn-light text-primary px-4">Đăng ký</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Include Footer -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Include Modals -->
+    <div id="modals-placeholder"></div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="btn btn-primary rounded-circle position-fixed bottom-0 end-0 m-4" 
+            style="display: none; width: 50px; height: 50px; z-index: 1000;">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/filter.js"></script>
+    <script src="assets/js/product-details.js"></script>
+
+</body>
+</html>

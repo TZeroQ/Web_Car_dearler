@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMax - Quản Lý Sản Phẩm</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+        
+        .product-table img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .btn-admin {
+            margin: 0 2px;
+            padding: 0.375rem 0.5rem;
+        }
+        
+        .alert-admin {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+        }
+        
+        .status-badge {
+            font-size: 0.8rem;
+        }
+        
+        .admin-stats {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white py-3 shadow-sm sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-primary">
+                <i class="fas fa-cogs me-2"></i>AutoMax Admin
+            </a>
+            <div class="d-flex gap-3">
+                <a href="index.html" class="btn btn-outline-primary">
+                    <i class="fas fa-home me-2"></i>Về Trang Chủ
+                </a>
+                <a href="sanpham.html" class="btn btn-outline-info">
+                    <i class="fas fa-eye me-2"></i>Xem Showroom
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-car me-2"></i>Quản Lý Sản Phẩm</h1>
+                    <p class="mb-0">Trang quản trị AutoMax Showroom</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-outline-light" onclick="exportData()">
+                        <i class="fas fa-download me-2"></i>Xuất Dữ Liệu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container my-4">
+        
+        <!-- Statistics -->
+        <div class="admin-stats">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <h3 id="totalProducts">0</h3>
+                    <p class="mb-0">Tổng Sản Phẩm</p>
+                </div>
+                <div class="col-md-3">
+                    <h3 id="sedanCount">0</h3>
+                    <p class="mb-0">Sedan</p>
+                </div>
+                <div class="col-md-3">
+                    <h3 id="suvCount">0</h3>
+                    <p class="mb-0">SUV</p>
+                </div>
+                <div class="col-md-3">
+                    <h3 id="totalValue">0 Tỷ</h3>
+                    <p class="mb-0">Tổng Giá Trị</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" onclick="showAddProductModal()">
+                    <i class="fas fa-plus me-2"></i>Thêm Sản Phẩm
+                </button>
+                <button class="btn btn-primary" onclick="refreshProducts()">
+                    <i class="fas fa-sync-alt me-2"></i>Làm Mới
+                </button>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <label>Lọc theo loại:</label>
+                <select class="form-select" style="width: auto;" onchange="filterByType(this.value)">
+                    <option value="">Tất cả</option>
+                    <option value="sedan">Sedan</option>
+                    <option value="suv">SUV</option>
+                    <option value="van">Van</option>
+                    <option value="coupe">Coupe</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Danh Sách Sản Phẩm
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 product-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th width="10%">Hình Ảnh</th>
+                                <th width="25%">Tên Sản Phẩm</th>
+                                <th width="15%">Loại</th>
+                                <th width="15%">Giá</th>
+                                <th width="10%">Trạng Thái</th>
+                                <th width="25%">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="mt-2">Đang tải dữ liệu...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus me-2"></i>Thêm Sản Phẩm Mới
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProductForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tên Sản Phẩm *</label>
+                                    <input type="text" class="form-control" name="name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Loại Xe *</label>
+                                    <select class="form-select" name="type" required>
+                                        <option value="">Chọn loại xe</option>
+                                        <option value="sedan">Sedan</option>
+                                        <option value="suv">SUV</option>
+                                        <option value="van">Van</option>
+                                        <option value="coupe">Coupe</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Giá (VNĐ) *</label>
+                                    <input type="number" class="form-control" name="price" required 
+                                           placeholder="Ví dụ: 5569000000">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">URL Hình Ảnh *</label>
+                                    <input type="url" class="form-control" name="image" required
+                                           placeholder="https://example.com/image.jpg">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Thông Số Kỹ Thuật</label>
+                            <textarea class="form-control" name="specs" rows="3" 
+                                placeholder="Ví dụ: Động cơ 3.0L V6 Turbo|Hộp số 9G-TRONIC|Nhiều màu"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Badge (Tùy chọn)</label>
+                            <select class="form-select" name="badge">
+                                <option value="">Không có</option>
+                                <option value="Mới">Mới</option>
+                                <option value="Hot">Hot</option>
+                                <option value="Giảm giá">Giảm giá</option>
+                                <option value="Mới về">Mới về</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success" onclick="addProduct()">
+                        <i class="fas fa-plus me-2"></i>Thêm Sản Phẩm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal fade" id="editProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Chỉnh Sửa Sản Phẩm
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProductForm">
+                        <input type="hidden" name="editIndex">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tên Sản Phẩm</label>
+                                    <input type="text" class="form-control" name="name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Loại Xe</label>
+                                    <select class="form-select" name="type" required>
+                                        <option value="sedan">Sedan</option>
+                                        <option value="suv">SUV</option>
+                                        <option value="van">Van</option>
+                                        <option value="coupe">Coupe</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Giá (VNĐ)</label>
+                                    <input type="number" class="form-control" name="price" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">URL Hình Ảnh</label>
+                                    <input type="url" class="form-control" name="image" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Thông Số Kỹ Thuật</label>
+                            <textarea class="form-control" name="specs" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Badge</label>
+                            <select class="form-select" name="badge">
+                                <option value="">Không có</option>
+                                <option value="Mới">Mới</option>
+                                <option value="Hot">Hot</option>
+                                <option value="Giảm giá">Giảm giá</option>
+                                <option value="Mới về">Mới về</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="updateProduct()">
+                        <i class="fas fa-save me-2"></i>Cập Nhật
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Xác Nhận Xóa
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center">
+                        <i class="fas fa-exclamation-triangle text-warning fa-4x mb-3"></i>
+                        <h5>Bạn có chắc chắn muốn xóa sản phẩm này?</h5>
+                        <p class="text-muted">Hành động này sẽ ẩn sản phẩm khỏi trang chính!</p>
+                        <div class="alert alert-warning">
+                            <strong id="deleteProductName"></strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Hủy
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                        <i class="fas fa-trash me-2"></i>Xóa Sản Phẩm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Sample products data
+        let products = [
+            {
+                id: 1,
+                name: "Mercedes-Benz S450 Luxury",
+                type: "sedan",
+                price: 5569000000,
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5df2d03b-3017-4916-9503-85cbce8fa900.png",
+                specs: "Động cơ 3.0L V6 Turbo|Hộp số 9G-TRONIC|Nhiều màu: Xám, Đen, Trắng",
+                badge: "Mới",
+                status: "active"
+            },
+            {
+                id: 2,
+                name: "BMW 740i Pure Excellence",
+                type: "sedan",
+                price: 4899000000,
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9dd9711a-2deb-4391-aab4-1c852d334a0c.png",
+                specs: "Động cơ 3.0L I6 TwinPower|Hộp số 8 cấp Steptronic|Nhiều màu: Xanh, Xám",
+                badge: "",
+                status: "active"
+            },
+            {
+                id: 3,
+                name: "Audi A8L 55 TFSI quattro",
+                type: "sedan",
+                price: 5899000000,
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/486bf8c3-f9b7-4e97-9e32-f09f282361b7.png",
+                specs: "Động cơ 3.0L V6 TFSI|Hộp số 8 cấp tiptronic|Nhiều màu: Xanh, Trắng",
+                badge: "Hot",
+                status: "active"
+            },
+            {
+                id: 4,
+                name: "Toyota Alphard Luxury",
+                type: "van",
+                price: 4370000000,
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/26572458-9a76-47d8-b793-6477ea995b70.png",
+                specs: "Động cơ 3.5L V6|Hộp số 8 cấp tự động|Màu: Trắng, Đen",
+                badge: "",
+                status: "active"
+            },
+            {
+                id: 5,
+                name: "Mercedes-Maybach GLS600",
+                type: "suv",
+                price: 8399000000,
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/bce32d46-7485-4a7c-a526-f345f5c2d9ca.png",
+                specs: "Động cơ 4.0L V8 Biturbo|Hộp số 9G-TRONIC|Màu độc quyền",
+                badge: "Giảm giá",
+                status: "active"
+            }
+        ];
+
+        let deleteIndex = -1;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                loadProducts();
+                updateStatistics();
+            }, 1000); // Small delay for better UX
+        });
+
+        // Load products into table
+        function loadProducts() {
+            const tbody = document.getElementById('productsTableBody');
+            if (!tbody) return;
+            
+            const activeProducts = products.filter(p => p.status === 'active');
+            
+            if (activeProducts.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-car fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Chưa có sản phẩm nào</p>
+                            <button class="btn btn-primary" onclick="showAddProductModal()">Thêm sản phẩm đầu tiên</button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = activeProducts.map((product, index) => `
+                <tr data-product-id="${product.id}">
+                    <td>
+                        <img src="${product.image}" alt="${product.name}" class="rounded shadow-sm">
+                    </td>
+                    <td>
+                        <div class="fw-bold">${product.name}</div>
+                        <small class="text-muted">ID: ${product.id}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">${getTypeLabel(product.type)}</span>
+                    </td>
+                    <td class="fw-bold text-primary">${formatCurrency(product.price)}</td>
+                    <td>
+                        ${product.badge ? `<span class="badge bg-info status-badge">${product.badge}</span><br>` : ''}
+                        <span class="badge bg-success status-badge">Hoạt động</span>
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editProduct(${index})" title="Chỉnh sửa">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-info" onclick="viewProduct(${index})" title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" onclick="duplicateProduct(${index})" title="Nhân bản">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${index}, '${product.name.replace(/'/g, "\\\'")}')" title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Get type label in Vietnamese
+        function getTypeLabel(type) {
+            const labels = {
+                'sedan': 'Sedan',
+                'suv': 'SUV',
+                'van': 'Van/MPV',
+                'coupe': 'Coupe'
+            };
+            return labels[type] || type;
+        }
+
+        // Format currency
+        function formatCurrency(number) {
+            return (number / 1000000000).toFixed(1) + ' Tỷ VNĐ';
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const activeProducts = products.filter(p => p.status === 'active');
+            const totalProducts = activeProducts.length;
+            const sedanCount = activeProducts.filter(p => p.type === 'sedan').length;
+            const suvCount = activeProducts.filter(p => p.type === 'suv').length;
+            const totalValue = activeProducts.reduce((sum, p) => sum + p.price, 0) / 1000000000;
+            
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('sedanCount').textContent = sedanCount;
+            document.getElementById('suvCount').textContent = suvCount;
+            document.getElementById('totalValue').textContent = totalValue.toFixed(1) + ' Tỷ';
+        }
+
+        // Show add product modal
+        function showAddProductModal() {
+            document.getElementById('addProductForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('addProductModal'));
+            modal.show();
+        }
+
+        // Add new product
+        function addProduct() {
+            const form = document.getElementById('addProductForm');
+            const formData = new FormData(form);
+            
+            const newProduct = {
+                id: Date.now(),
+                name: formData.get('name'),
+                type: formData.get('type'),
+                price: parseInt(formData.get('price')),
+                image: formData.get('image'),
+                specs: formData.get('specs') || '',
+                badge: formData.get('badge') || '',
+                status: 'active'
+            };
+            
+            if (!newProduct.name || !newProduct.type || !newProduct.price || !newProduct.image) {
+                showAlert('Vui lòng điền đầy đủ thông tin bắt buộc!', 'danger');
+                return;
+            }
+            
+            products.push(newProduct);
+            loadProducts();
+            updateStatistics();
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addProductModal'));
+            modal.hide();
+            
+            showAlert('Thêm sản phẩm thành công!', 'success');
+        }
+
+        // Edit product
+        function editProduct(index) {
+            const activeProducts = products.filter(p => p.status === 'active');
+            const product = activeProducts[index];
+            
+            if (!product) return;
+            
+            const form = document.getElementById('editProductForm');
+            form.name.value = product.name;
+            form.type.value = product.type;
+            form.price.value = product.price;
+            form.image.value = product.image;
+            form.specs.value = product.specs;
+            form.badge.value = product.badge;
+            form.editIndex.value = index;
+            
+            const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
+            modal.show();
+        }
+
+        // Update product
+        function updateProduct() {
+            const form = document.getElementById('editProductForm');
+            const formData = new FormData(form);
+            const index = parseInt(formData.get('editIndex'));
+            
+            const activeProducts = products.filter(p => p.status === 'active');
+            const product = activeProducts[index];
+            
+            if (!product) return;
+            
+            const productIndex = products.findIndex(p => p.id === product.id);
+            
+            products[productIndex] = {
+                ...products[productIndex],
+                name: formData.get('name'),
+                type: formData.get('type'),
+                price: parseInt(formData.get('price')),
+                image: formData.get('image'),
+                specs: formData.get('specs'),
+                badge: formData.get('badge')
+            };
+            
+            loadProducts();
+            updateStatistics();
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editProductModal'));
+            modal.hide();
+            
+            showAlert('Cập nhật sản phẩm thành công!', 'success');
+        }
+
+        // Delete product (show confirmation)
+        function deleteProduct(index, productName) {
+            deleteIndex = index;
+            document.getElementById('deleteProductName').textContent = productName;
+            
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+
+        // Confirm delete
+        function confirmDelete() {
+            if (deleteIndex >= 0) {
+                const activeProducts = products.filter(p => p.status === 'active');
+                const product = activeProducts[deleteIndex];
+                
+                if (product) {
+                    const productIndex = products.findIndex(p => p.id === product.id);
+                    products[productIndex].status = 'deleted';
+                    
+                    loadProducts();
+                    updateStatistics();
+                    
+                    showAlert('Xóa sản phẩm thành công! Sản phẩm đã được ẩn khỏi trang chính.', 'success');
+                }
+            }
+            
+            deleteIndex = -1;
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal'));
+            modal.hide();
+        }
+
+        // View product details
+        function viewProduct(index) {
+            const activeProducts = products.filter(p => p.status === 'active');
+            const product = activeProducts[index];
+            
+            if (!product) return;
+            
+            const specs = product.specs ? product.specs.split('|').map(spec => `<li class="mb-1"><i class="fas fa-check text-success me-2"></i>${spec}</li>`).join('') : '<li>Chưa có thông tin</li>';
+            
+            const modalHtml = `
+                <div class="modal fade" id="viewModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-eye me-2"></i>Chi Tiết Sản Phẩm
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <img src="${product.image}" alt="${product.name}" class="img-fluid rounded shadow">
+                                        ${product.badge ? `<span class="badge bg-primary mt-2 fs-6">${product.badge}</span>` : ''}
+                                    </div>
+                                    <div class="col-md-7">
+                                        <h4 class="text-primary">${product.name}</h4>
+                                        <p class="fs-4 fw-bold text-success">${formatCurrency(product.price)}</p>
+                                        <hr>
+                                        <p><strong><i class="fas fa-tag me-2"></i>Loại:</strong> <span class="badge bg-secondary">${getTypeLabel(product.type)}</span></p>
+                                        <p><strong><i class="fas fa-cogs me-2"></i>Thông số kỹ thuật:</strong></p>
+                                        <ul class="list-unstyled">${specs}</ul>
+                                        <hr>
+                                        <p><strong><i class="fas fa-info-circle me-2"></i>ID Sản phẩm:</strong> ${product.id}</p>
+                                        <p><strong><i class="fas fa-check-circle me-2 text-success"></i>Trạng thái:</strong> Đang hoạt động</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" onclick="editProduct(${index}); bootstrap.Modal.getInstance(document.getElementById('viewModal')).hide();">
+                                    <i class="fas fa-edit me-2"></i>Chỉnh Sửa
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fas fa-times me-2"></i>Đóng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing view modal if any
+            const existingModal = document.getElementById('viewModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('viewModal'));
+            modal.show();
+            
+            // Remove modal when closed
+            document.getElementById('viewModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+
+        // Duplicate product
+        function duplicateProduct(index) {
+            const activeProducts = products.filter(p => p.status === 'active');
+            const product = activeProducts[index];
+            
+            if (!product) return;
+            
+            const newProduct = {
+                ...product,
+                id: Date.now(),
+                name: product.name + ' (Bản sao)',
+                badge: ''
+            };
+            
+            products.push(newProduct);
+            loadProducts();
+            updateStatistics();
+            
+            showAlert('Nhân bản sản phẩm thành công!', 'success');
+        }
+
+        // Filter by type
+        function filterByType(type) {
+            const rows = document.querySelectorAll('#productsTableBody tr');
+            
+            rows.forEach(row => {
+                if (!type) {
+                    row.style.display = '';
+                } else {
+                    const productId = row.getAttribute('data-product-id');
+                    const product = products.find(p => p.id == productId);
+                    
+                    if (product && product.type === type) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // Refresh products
+        function refreshProducts() {
+            showAlert('Đang làm mới dữ liệu...', 'info');
+            setTimeout(() => {
+                loadProducts();
+                updateStatistics();
+                showAlert('Làm mới thành công!', 'success');
+            }, 500);
+        }
+
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(products, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `automax-products-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showAlert('Xuất dữ liệu thành công!', 'success');
+        }
+
+        // Show alert notification
+        function showAlert(message, type = 'success') {
+            const iconMap = {
+                'success': 'fa-check-circle',
+                'danger': 'fa-exclamation-triangle',
+                'warning': 'fa-exclamation-triangle',
+                'info': 'fa-info-circle'
+            };
+            
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show alert-admin shadow" role="alert">
+                    <i class="fas ${iconMap[type]} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Remove existing alerts
+            document.querySelectorAll('.alert-admin').forEach(alert => alert.remove());
+            
+            // Add new alert
+            document.body.insertAdjacentHTML('afterbegin', alertHtml);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                const alert = document.querySelector('.alert-admin');
+                if (alert) alert.remove();
+            }, 5000);
+        }
+    </script>
+
+</body>
+</html>
